@@ -7,8 +7,11 @@ from fastapi.staticfiles import StaticFiles
 from env import SupportEnv
 from models import Action
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+
 app = FastAPI(title="Cross-Cultural Support OpenEnv")
-app.mount("/ui", StaticFiles(directory="static", html=True), name="static")
+app.mount("/ui", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 env = SupportEnv()
 
 
@@ -19,6 +22,8 @@ def reset(task_name: str = "easy"):
         return obs.model_dump()
     except HTTPException:
         raise
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

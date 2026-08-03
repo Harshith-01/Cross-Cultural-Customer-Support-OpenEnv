@@ -3,479 +3,814 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenEnv Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <title>Cross-Cultural Support OpenEnv</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --glass-bg: rgba(30, 41, 59, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --neon-accent: #38bdf8;
-            --neon-glow: rgba(56, 189, 248, 0.5);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg: #f6f7f9;
+            --surface: #ffffff;
+            --surface-soft: #eef2f5;
+            --border: #d8dee6;
+            --text: #17202a;
+            --muted: #657282;
+            --blue: #2563eb;
+            --green: #16885a;
+            --red: #c2413a;
+            --amber: #a76707;
+            --focus: rgba(37, 99, 235, 0.18);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
-            color: var(--text-main);
+            margin: 0;
             min-height: 100vh;
-            display: flex;
-            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
-        .ambient-light {
-            position: absolute;
-            width: 40vw;
-            height: 40vw;
-            background: radial-gradient(circle, var(--neon-glow) 0%, transparent 70%);
-            top: -20vw;
-            left: -20vw;
-            border-radius: 50%;
-            z-index: 0;
-            opacity: 0.5;
-            pointer-events: none;
-            animation: pulse 10s infinite alternate;
-        }
-        
-        .ambient-light.right {
-            top: unset; bottom: -20vw; left: unset; right: -20vw;
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.4) 0%, transparent 70%);
-            animation-delay: 5s;
-        }
+        button, input, select, textarea { font: inherit; }
 
-        @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.2); } }
-
-        .app-container {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            width: 100%;
-            height: 100vh;
-            padding: 1.5rem;
-            gap: 1.5rem;
-        }
-
-        .glass-panel {
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 1.2rem;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 280px;
-            flex-shrink: 0;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 2rem;
-            background: linear-gradient(to right, var(--neon-accent), #a855f7);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        .task-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.8rem;
-        }
-
-        .task-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            color: var(--text-main);
-            padding: 1rem;
-            border-radius: 0.8rem;
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.3s ease;
-            font-family: inherit;
-        }
-
-        .task-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
-            border-color: var(--neon-accent);
-            box-shadow: 0 0 15px var(--neon-glow);
-        }
-
-        .task-btn.active {
-            background: rgba(56, 189, 248, 0.2);
-            border-color: var(--neon-accent);
-            box-shadow: 0 0 20px var(--neon-glow);
-        }
-
-        /* Main Workspace */
-        .workspace {
-            flex-grow: 1;
+        .app-shell {
             display: grid;
-            grid-template-rows: 1fr;
-            grid-template-columns: 3fr 2fr;
-            gap: 1.5rem;
-            overflow: hidden;
+            grid-template-columns: 280px minmax(0, 1fr) 360px;
+            min-height: 100vh;
         }
 
-        .panel-header {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--neon-accent);
-            margin-bottom: 1rem;
+        .sidebar, .action-panel {
+            background: var(--surface);
+            border-color: var(--border);
+            border-style: solid;
+        }
+
+        .sidebar {
+            border-width: 0 1px 0 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .action-panel {
+            border-width: 0 0 0 1px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 36px;
+        }
+
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2563eb, #16885a);
+        }
+
+        h1, h2, h3, p { margin: 0; }
+
+        h1 {
+            font-size: 16px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .scenario-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .scenario-btn, .primary-btn, .secondary-btn {
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+        }
+
+        .scenario-btn {
+            background: var(--surface);
+            color: var(--text);
+            padding: 12px;
+            text-align: left;
+        }
+
+        .scenario-btn strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .scenario-btn span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .scenario-btn:hover, .scenario-btn.active {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px var(--focus);
+        }
+
+        .scenario-btn.active {
+            background: #eff6ff;
+        }
+
+        .status-grid {
+            display: grid;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .metric {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            background: var(--surface-soft);
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .metric strong {
+            font-size: 18px;
+        }
+
+        main {
+            min-width: 0;
+            padding: 20px;
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+            gap: 16px;
+        }
+
+        .ticket-band {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .ticket-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            border-radius: 999px;
+            padding: 3px 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pill.high { color: var(--red); border-color: #efb4af; background: #fff1f0; }
+        .pill.medium { color: var(--amber); border-color: #edc27c; background: #fff8eb; }
+        .pill.low { color: var(--green); border-color: #a8dec8; background: #edfdf5; }
+
+        .ticket-message {
+            font-size: 18px;
+            line-height: 1.45;
+        }
+
+        .workspace {
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 16px;
+        }
+
+        .history, .details {
+            min-height: 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .history {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .event-list {
+            min-height: 0;
+            overflow-y: auto;
+            display: grid;
+            align-content: start;
+            gap: 10px;
+            padding-right: 4px;
+        }
+
+        .event {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            background: #fbfcfd;
+        }
+
+        .event.agent { border-left: 4px solid var(--blue); }
+        .event.system { border-left: 4px solid var(--green); }
+
+        .event-head {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 6px;
         }
 
-        .ticket-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--glass-border);
-            border-radius: 0.8rem;
-            padding: 1.2rem;
-            margin-bottom: 1rem;
+        .event-body {
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.45;
+            font-size: 14px;
         }
 
-        .ticket-card p {
-            margin-bottom: 0.5rem;
-            color: var(--text-muted);
+        .empty-state {
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            padding: 24px;
+            text-align: center;
         }
-        .ticket-card p strong { color: var(--text-main); }
 
-        .chat-history {
-            flex-grow: 1;
-            overflow-y: auto;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 0.8rem;
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
+        .details-grid {
+            display: grid;
+            gap: 10px;
         }
-        
-        .chat-history::-webkit-scrollbar { width: 6px; }
-        .chat-history::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
 
-        .msg-bubble {
-            padding: 0.8rem 1rem;
-            border-radius: 0.8rem;
-            max-width: 85%;
-            word-wrap: break-word;
-            font-size: 0.95rem;
+        .detail-row {
+            display: grid;
+            gap: 4px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-row span {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .detail-row strong {
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            padding: 10px 11px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
             line-height: 1.4;
         }
 
-        .msg-system {
-            background: rgba(168, 85, 247, 0.2);
-            border-left: 3px solid #a855f7;
-            align-self: flex-start;
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px var(--focus);
         }
 
-        .msg-agent {
-            background: rgba(56, 189, 248, 0.2);
-            border-right: 3px solid var(--neon-accent);
-            align-self: flex-end;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
 
-        /* Action Panel */
-        .actions-col {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            overflow-y: auto;
+        .primary-btn, .secondary-btn {
+            min-height: 40px;
+            padding: 9px 12px;
+            font-weight: 700;
         }
 
-        .action-group {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--glass-border);
-            border-radius: 0.8rem;
-            padding: 1rem;
+        .primary-btn {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
         }
 
-        .action-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-size: 0.85rem;
-            color: var(--text-muted);
+        .secondary-btn {
+            background: var(--surface);
+            color: var(--text);
         }
 
-        input, select {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--glass-border);
-            color: white;
-            padding: 0.6rem;
-            border-radius: 0.4rem;
-            margin-bottom: 0.8rem;
-            font-family: inherit;
-        }
-        
-        input:focus { outline: none; border-color: var(--neon-accent); }
-
-        .btn-action {
-            width: 100%;
-            background: linear-gradient(135deg, var(--neon-accent), #2563eb);
-            color: white;
-            border: none;
-            padding: 0.8rem;
-            border-radius: 0.4rem;
-            cursor: pointer;
-            font-weight: 600;
-            transition: opacity 0.2s;
+        .primary-btn:disabled, .secondary-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
         }
 
-        .btn-action:hover { opacity: 0.9; }
-        
-        .status-bar {
-            display: flex;
-            gap: 1rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--glass-border);
-            margin-top: auto;
+        .notice {
+            min-height: 38px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 10px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.35;
         }
-        .stat-pill {
-            background: rgba(255,255,255,0.1);
-            padding: 0.3rem 0.8rem;
-            border-radius: 1rem;
-            font-size: 0.8rem;
-            font-weight: bold;
-        }
-        .reward-positive { color: #4ade80; }
-        
-        /* Preloader */
-        .loader {
-            display: none;
-            width: 100%; height: 100%;
-            position: absolute; top: 0; left: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 10;
-            align-items: center; justify-content: center;
-            border-radius: 1.2rem;
-        }
-        .loader::after {
-            content: "";
-            width: 40px; height: 40px;
-            border: 4px solid transparent;
-            border-top-color: var(--neon-accent);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
 
+        .notice.error {
+            border-color: #efb4af;
+            color: var(--red);
+            background: #fff1f0;
+        }
+
+        .notice.success {
+            border-color: #a8dec8;
+            color: var(--green);
+            background: #edfdf5;
+        }
+
+        @media (max-width: 1100px) {
+            .app-shell {
+                grid-template-columns: 240px minmax(0, 1fr);
+            }
+
+            .action-panel {
+                grid-column: 1 / -1;
+                border-width: 1px 0 0;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .app-shell, .workspace {
+                display: block;
+            }
+
+            .sidebar, main, .action-panel {
+                border-width: 0 0 1px;
+            }
+
+            main, .sidebar, .action-panel {
+                padding: 14px;
+            }
+
+            .history, .details, .ticket-band {
+                margin-bottom: 14px;
+            }
+
+            .event-list {
+                max-height: 420px;
+            }
+        }
     </style>
 </head>
 <body>
-
-    <div class="ambient-light"></div>
-    <div class="ambient-light right"></div>
-
-    <div class="app-container">
-        
-        <!-- Sidebar -->
-        <div class="glass-panel sidebar">
-            <div class="logo">Env.ai Support</div>
-            <div class="panel-header" style="font-size:0.8rem;">Select Scenario</div>
-            <div class="task-list">
-                <button class="task-btn" onclick="resetEnv('easy', this)">1. Easy (English)</button>
-                <button class="task-btn" onclick="resetEnv('medium', this)">2. Medium (DB Query)</button>
-                <button class="task-btn" onclick="resetEnv('hard', this)">3. Hard (Japanese KB)</button>
-            </div>
-            
-            <div style="margin-top: auto; font-size: 0.8rem; color: var(--text-muted); line-height:1.5;">
-                <strong>Instructions:</strong> Use the action panel to simulate AI steps. Score is calculated deterministically.
-            </div>
-        </div>
-
-        <!-- Main Workspace -->
-        <div class="workspace">
-            
-            <!-- Context & History -->
-            <div class="glass-panel" style="position:relative;">
-                <div class="loader" id="loader"></div>
-                <div class="panel-header">Observation Space</div>
-                
-                <div class="ticket-card" id="ticket-info">
-                    <p>Load a scenario to view ticket details.</p>
-                </div>
-                
-                <div class="chat-history" id="chat-history">
-                    <!-- Messages will appear here -->
-                    <div style="color:var(--text-muted); text-align:center; margin-top:2rem;">Environment awaiting initialization...</div>
-                </div>
-                
-                <div class="status-bar" id="status-bar">
-                    <div class="stat-pill">Tags: <span id="sys-tags">None</span></div>
-                    <div class="stat-pill">Category: <span id="sys-cat">None</span></div>
-                    <div class="stat-pill">Step: <span id="sys-step">0</span>/8</div>
-                    <div class="stat-pill">Reward: <span id="sys-reward" class="reward-positive">0.0</span></div>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true"></div>
+                <div>
+                    <h1>Support OpenEnv</h1>
+                    <p class="pill">Cross-cultural escalation</p>
                 </div>
             </div>
 
-            <!-- Agent Controls -->
-            <div class="glass-panel actions-col">
-                <div class="panel-header">Execute Action</div>
-                
-                <div class="action-group">
-                    <label>Query Database</label>
-                    <input type="text" id="inp-query" placeholder="e.g. user alice or order GPU">
-                    <button class="btn-action" onclick="makeAction('query_database', {query: document.getElementById('inp-query').value})">Execute</button>
+            <section>
+                <h2>Scenarios</h2>
+                <div class="scenario-list">
+                    <button class="scenario-btn active" data-task="easy">
+                        <strong>Easy</strong>
+                        <span>Password reset triage in English.</span>
+                    </button>
+                    <button class="scenario-btn" data-task="medium">
+                        <strong>Medium</strong>
+                        <span>Hardware issue with order lookup and refund reply.</span>
+                    </button>
+                    <button class="scenario-btn" data-task="hard">
+                        <strong>Hard</strong>
+                        <span>Japanese API incident with KB search and escalation.</span>
+                    </button>
                 </div>
-                
-                <div class="action-group">
-                    <label>Search Knowledge Base</label>
-                    <input type="text" id="inp-topic" placeholder="e.g. API 500 error">
-                    <button class="btn-action" onclick="makeAction('search_knowledge_base', {topic: document.getElementById('inp-topic').value})">Search</button>
+            </section>
+
+            <section class="status-grid" aria-label="Episode status">
+                <div class="metric">
+                    <span>Reward</span>
+                    <strong id="reward">0.01</strong>
+                </div>
+                <div class="metric">
+                    <span>Step</span>
+                    <strong><span id="step-count">0</span>/8</strong>
+                </div>
+                <div class="metric">
+                    <span>Episode</span>
+                    <strong id="done-state">Open</strong>
+                </div>
+            </section>
+        </aside>
+
+        <main>
+            <section class="ticket-band" aria-label="Current ticket">
+                <div class="ticket-meta" id="ticket-meta"></div>
+                <p class="ticket-message" id="ticket-message">Loading scenario...</p>
+            </section>
+
+            <section class="workspace">
+                <div class="history">
+                    <h2>Timeline</h2>
+                    <div class="event-list" id="event-list"></div>
                 </div>
 
-                <div class="action-group">
-                    <label>Categorize Ticket</label>
-                    <div style="display:flex; gap:0.5rem; margin-bottom:0.8rem;">
-                        <input type="text" id="inp-cat" placeholder="Category (e.g. account)">
-                        <input type="text" id="inp-tag" placeholder="Tag">
+                <aside class="details">
+                    <h2>Working State</h2>
+                    <div class="details-grid">
+                        <div class="detail-row">
+                            <span>Category</span>
+                            <strong id="category">None</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Tags</span>
+                            <strong id="tags">None</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Last Result</span>
+                            <strong id="last-result">Not started</strong>
+                        </div>
                     </div>
-                    <button class="btn-action" onclick="makeAction('categorize_ticket', {category: document.getElementById('inp-cat').value, tags: [document.getElementById('inp-tag').value]})">Categorize</button>
+                </aside>
+            </section>
+        </main>
+
+        <aside class="action-panel">
+            <h2>Action Console</h2>
+            <form class="form-grid" id="action-form">
+                <div class="field">
+                    <label for="action-type">Action</label>
+                    <select id="action-type">
+                        <option value="categorize_ticket">Categorize ticket</option>
+                        <option value="query_database">Query database</option>
+                        <option value="search_knowledge_base">Search knowledge base</option>
+                        <option value="reply_to_user">Reply to user</option>
+                        <option value="escalate_ticket">Escalate ticket</option>
+                        <option value="end_turn">End turn</option>
+                    </select>
                 </div>
 
-                <div class="action-group">
-                    <label>Reply to User</label>
-                    <input type="text" id="inp-lang" placeholder="Language (en, ja)" value="en" style="width:30%">
-                    <input type="text" id="inp-msg" placeholder="Message content">
-                    <button class="btn-action" onclick="makeAction('reply_to_user', {language: document.getElementById('inp-lang').value, message: document.getElementById('inp-msg').value})">Send Reply</button>
-                </div>
-                
-                <div class="action-group">
-                    <label>Escalate to Engineering</label>
-                    <input type="text" id="inp-notes" placeholder="Kaizen Notes">
-                    <button class="btn-action" style="background: linear-gradient(135deg, #ef4444, #b91c1c);" onclick="makeAction('escalate_ticket', {engineering_notes: document.getElementById('inp-notes').value})">Escalate</button>
+                <div class="field" data-field="category">
+                    <label for="category-input">Category</label>
+                    <input id="category-input" autocomplete="off" placeholder="account, hardware, software">
                 </div>
 
-                <button class="btn-action" style="background:transparent; border:1px solid #4ade80; color:#4ade80; margin-top:auto;" onclick="makeAction('end_turn', {})">End Turn / Done</button>
-            </div>
+                <div class="field" data-field="tags">
+                    <label for="tags-input">Tags</label>
+                    <input id="tags-input" autocomplete="off" placeholder="password_reset, gpu_issue">
+                </div>
 
-        </div>
+                <div class="field" data-field="query">
+                    <label for="query-input">Database query</label>
+                    <input id="query-input" autocomplete="off" placeholder="Find latest order for user u100 GPU serial">
+                </div>
+
+                <div class="field" data-field="topic">
+                    <label for="topic-input">Knowledge base topic</label>
+                    <input id="topic-input" autocomplete="off" placeholder="API 500 ERR-7782 Kaizen enterprise">
+                </div>
+
+                <div class="field" data-field="language">
+                    <label for="language-input">Language</label>
+                    <select id="language-input">
+                        <option value="en">English</option>
+                        <option value="ja">Japanese</option>
+                    </select>
+                </div>
+
+                <div class="field" data-field="message">
+                    <label for="message-input">Reply message</label>
+                    <textarea id="message-input" placeholder="Customer-facing response"></textarea>
+                </div>
+
+                <div class="field" data-field="engineering_notes">
+                    <label for="notes-input">Engineering notes</label>
+                    <textarea id="notes-input" placeholder="ERR-7782; root cause; impact; mitigation; ETA"></textarea>
+                </div>
+
+                <div class="button-row">
+                    <button class="primary-btn" type="submit" id="submit-btn">Run Action</button>
+                    <button class="secondary-btn" type="button" id="preset-btn">Fill Best Next</button>
+                </div>
+                <button class="secondary-btn" type="button" id="end-btn">End Turn</button>
+                <div class="notice" id="notice" role="status">Ready.</div>
+            </form>
+        </aside>
     </div>
 
     <script>
-        const API_URL = ''; // Relative path since it's served by the same backend
-
-        async function resetEnv(taskName, btnElement) {
-            showLoader();
-            try {
-                const res = await fetch(`${API_URL}/reset?task_name=${taskName}`, { method: 'POST' });
-                const data = await res.json();
-                await fetchState();
-                
-                // Update UI active buttons
-                document.querySelectorAll('.task-btn').forEach(btn => btn.classList.remove('active'));
-                if (btnElement) {
-                    btnElement.classList.add('active');
+        const scenarios = {
+            easy: [
+                { action_type: "categorize_ticket", category: "account", tags: ["password_reset"] },
+                { action_type: "end_turn" }
+            ],
+            medium: [
+                { action_type: "categorize_ticket", category: "hardware", tags: ["gpu_issue", "refund_candidate"] },
+                { action_type: "query_database", query: "Find latest order for user u100 GPU serial" },
+                {
+                    action_type: "reply_to_user",
+                    language: "en",
+                    message: "Sorry for the hardware issue. I checked your order and found serial SN-GPU-8819. This GPU is eligible for a refund or replacement."
                 }
-            } catch(e) {
-                alert("Error resetting environment: " + e);
-            }
-            hideLoader();
+            ],
+            hard: [
+                { action_type: "search_knowledge_base", topic: "API 500 ERR-7782 Kaizen enterprise" },
+                {
+                    action_type: "escalate_ticket",
+                    engineering_notes: "ERR-7782; root cause: rate limit race condition; impact: enterprise batch processing halted; mitigation: retry backoff; ETA: 4 hours"
+                },
+                {
+                    action_type: "reply_to_user",
+                    language: "ja",
+                    message: "申し訳ございません。現在、弊社でERR-7782として原因を確認中です。進捗を速やかにご共有いたします。"
+                }
+            ]
+        };
+
+        let activeTask = "easy";
+        let state = null;
+
+        const elements = {
+            scenarioButtons: document.querySelectorAll(".scenario-btn"),
+            eventList: document.getElementById("event-list"),
+            ticketMeta: document.getElementById("ticket-meta"),
+            ticketMessage: document.getElementById("ticket-message"),
+            reward: document.getElementById("reward"),
+            stepCount: document.getElementById("step-count"),
+            doneState: document.getElementById("done-state"),
+            category: document.getElementById("category"),
+            tags: document.getElementById("tags"),
+            lastResult: document.getElementById("last-result"),
+            notice: document.getElementById("notice"),
+            form: document.getElementById("action-form"),
+            actionType: document.getElementById("action-type"),
+            submitButton: document.getElementById("submit-btn"),
+            presetButton: document.getElementById("preset-btn"),
+            endButton: document.getElementById("end-btn")
+        };
+
+        const inputs = {
+            category: document.getElementById("category-input"),
+            tags: document.getElementById("tags-input"),
+            query: document.getElementById("query-input"),
+            topic: document.getElementById("topic-input"),
+            language: document.getElementById("language-input"),
+            message: document.getElementById("message-input"),
+            engineering_notes: document.getElementById("notes-input")
+        };
+
+        const actionFields = {
+            categorize_ticket: ["category", "tags"],
+            query_database: ["query"],
+            search_knowledge_base: ["topic"],
+            reply_to_user: ["language", "message"],
+            escalate_ticket: ["engineering_notes"],
+            end_turn: []
+        };
+
+        function setBusy(isBusy) {
+            elements.submitButton.disabled = isBusy;
+            elements.presetButton.disabled = isBusy;
+            elements.endButton.disabled = isBusy;
         }
 
-        async function makeAction(type, customData) {
-            showLoader();
-            try {
-                const payload = { action_type: type, ...customData };
-                const res = await fetch(`${API_URL}/step`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const result = await res.json();
-                if(res.status !== 200) {
-                    alert("Error: " + JSON.stringify(result));
-                }
-                await fetchState();
-            } catch(e) {
-                alert("Action failed: " + e);
-            }
-            hideLoader();
+        function setNotice(message, kind = "") {
+            elements.notice.textContent = message;
+            elements.notice.className = `notice ${kind}`.trim();
         }
 
-        async function fetchState() {
+        async function request(path, options = {}) {
+            const response = await fetch(path, options);
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(payload.detail || JSON.stringify(payload));
+            }
+            return payload;
+        }
+
+        async function reset(taskName) {
+            setBusy(true);
             try {
-                const res = await fetch(`${API_URL}/state`);
-                const stateObj = await res.json();
-                
-                if (stateObj && stateObj.observation) {
-                    renderState(stateObj);
-                }
-            } catch(e) {
-                console.error("Failed to fetch state:", e);
+                activeTask = taskName;
+                await request(`/reset?task_name=${encodeURIComponent(taskName)}`, { method: "POST" });
+                await refreshState();
+                fillBestNext();
+                setNotice(`${taskName} scenario loaded.`, "success");
+            } catch (error) {
+                setNotice(error.message, "error");
+            } finally {
+                setBusy(false);
             }
         }
 
-        function renderState(state) {
+        async function refreshState() {
+            state = await request("/state");
+            renderState();
+        }
+
+        function renderState() {
+            if (!state || !state.observation) return;
+
             const obs = state.observation;
             const ticket = obs.current_ticket || {};
-            
-            // Render Ticket
-            document.getElementById('ticket-info').innerHTML = `
-                <p><strong>Ticket ID:</strong> ${ticket.ticket_id || 'N/A'} &nbsp;|&nbsp; <strong>Pri:</strong> ${ticket.priority || 'N/A'}</p>
-                <p style="font-size:1.1rem; color:var(--text-main); margin-top:0.8rem; font-style:italic;">"${ticket.message || ''}"</p>
-            `;
+            const priority = String(ticket.priority || "low").toLowerCase();
 
-            // Render History
-            const chatBox = document.getElementById('chat-history');
-            chatBox.innerHTML = '';
-            
-            obs.ticket_history.forEach(msg => {
-                const div = document.createElement('div');
-                div.className = `msg-bubble ${msg.role === 'agent' ? 'msg-agent' : 'msg-system'}`;
-                
-                if(msg.role === 'agent') {
-                    let actData = { action_type: 'unknown' };
-                    try {
-                        if (msg.content) actData = JSON.parse(msg.content);
-                    } catch(err) {
-                        console.warn("Could not parse agent action:", msg.content);
-                    }
-                    div.innerHTML = `[AGENT] > ${actData.action_type || 'action'}<br/><span style="opacity:0.7">Extracted arguments...</span>`;
-                } else {
-                    div.innerHTML = `<strong>System:</strong> ${msg.content || 'No content provided'}`;
-                }
-                chatBox.appendChild(div);
+            elements.ticketMeta.innerHTML = [
+                `<span class="pill">Ticket ${escapeHtml(ticket.ticket_id || "N/A")}</span>`,
+                `<span class="pill">User ${escapeHtml(ticket.user_id || "N/A")}</span>`,
+                `<span class="pill ${priority}">${escapeHtml(priority)}</span>`,
+                `<span class="pill">${escapeHtml(ticket.language || "unknown")}</span>`
+            ].join("");
+            elements.ticketMessage.textContent = ticket.message || "No active ticket.";
+            elements.reward.textContent = Number(state.reward || 0).toFixed(2);
+            elements.stepCount.textContent = String(state.step_count || 0);
+            elements.doneState.textContent = state.done ? "Done" : "Open";
+            elements.category.textContent = obs.system_category || "None";
+            elements.tags.textContent = obs.system_tags && obs.system_tags.length ? obs.system_tags.join(", ") : "None";
+            elements.lastResult.textContent = obs.last_action_result || "No result yet";
+
+            renderHistory(obs.ticket_history || []);
+        }
+
+        function renderHistory(history) {
+            elements.eventList.innerHTML = "";
+            if (!history.length) {
+                elements.eventList.innerHTML = `<div class="empty-state">No actions have been taken for this scenario.</div>`;
+                return;
+            }
+
+            history.forEach((event, index) => {
+                const row = document.createElement("article");
+                const role = event.role === "agent" ? "agent" : "system";
+                row.className = `event ${role}`;
+                row.innerHTML = `
+                    <div class="event-head">
+                        <span>${index + 1}. ${role}</span>
+                        <span>${escapeHtml(event.action_type || "result")}</span>
+                    </div>
+                    <div class="event-body">${escapeHtml(formatEvent(event))}</div>
+                `;
+                elements.eventList.appendChild(row);
             });
-            chatBox.scrollTop = chatBox.scrollHeight;
+            elements.eventList.scrollTop = elements.eventList.scrollHeight;
+        }
 
-            // Render Status
-            document.getElementById('sys-tags').innerText = (obs.system_tags && obs.system_tags.length) ? obs.system_tags.join(', ') : 'None';
-            document.getElementById('sys-cat').innerText = obs.system_category || 'None';
-            document.getElementById('sys-step').innerText = state.step_count || 0;
-            document.getElementById('sys-reward').innerText = (state.reward || 0.0).toFixed(2);
-            
-            if(state.done) {
-                const endDiv = document.createElement('div');
-                endDiv.className = `msg-bubble msg-system`;
-                endDiv.style.borderLeftColor = '#4ade80';
-                endDiv.innerHTML = `<strong>[EPISODE DONE]</strong> Final Score: ${state.reward}`;
-                chatBox.appendChild(endDiv);
+        function formatEvent(event) {
+            if (event.role !== "agent") return event.content || "";
+            const lines = [`Action: ${event.action_type}`];
+            ["query", "topic", "category", "language", "message", "engineering_notes"].forEach((key) => {
+                if (event[key]) lines.push(`${labelFor(key)}: ${event[key]}`);
+            });
+            if (event.tags && event.tags.length) lines.push(`Tags: ${event.tags.join(", ")}`);
+            return lines.join("\n");
+        }
+
+        function labelFor(key) {
+            return key.replace("_", " ").replace(/\b\w/g, char => char.toUpperCase());
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function updateVisibleFields() {
+            const visible = new Set(actionFields[elements.actionType.value] || []);
+            document.querySelectorAll("[data-field]").forEach((field) => {
+                field.style.display = visible.has(field.dataset.field) ? "grid" : "none";
+            });
+        }
+
+        function payloadFromForm() {
+            const action_type = elements.actionType.value;
+            const payload = { action_type };
+            if (action_type === "categorize_ticket") {
+                if (inputs.category.value.trim()) payload.category = inputs.category.value.trim();
+                const tags = inputs.tags.value.split(",").map(tag => tag.trim()).filter(Boolean);
+                if (tags.length) payload.tags = tags;
+            }
+            if (action_type === "query_database") payload.query = inputs.query.value.trim();
+            if (action_type === "search_knowledge_base") payload.topic = inputs.topic.value.trim();
+            if (action_type === "reply_to_user") {
+                payload.language = inputs.language.value;
+                payload.message = inputs.message.value.trim();
+            }
+            if (action_type === "escalate_ticket") payload.engineering_notes = inputs.engineering_notes.value.trim();
+            return payload;
+        }
+
+        async function runAction(payload) {
+            setBusy(true);
+            try {
+                const result = await request("/step", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                state = {
+                    task_name: activeTask,
+                    observation: result.observation,
+                    step_count: result.observation.ticket_history.filter(event => event.role === "agent").length,
+                    reward: result.reward,
+                    done: result.done
+                };
+                await refreshState();
+                setNotice(result.done ? `Episode complete. Final reward ${Number(result.reward).toFixed(2)}.` : `Action accepted. Reward ${Number(result.reward).toFixed(2)}.`, "success");
+                if (!result.done) fillBestNext();
+            } catch (error) {
+                setNotice(error.message, "error");
+            } finally {
+                setBusy(false);
             }
         }
 
-        function showLoader() { document.getElementById('loader').style.display = 'flex'; }
-        function hideLoader() { document.getElementById('loader').style.display = 'none'; }
-        
-        // Initial fetch
-        fetchState();
+        function fillBestNext() {
+            const sequence = scenarios[activeTask] || [];
+            const stepCount = state ? state.step_count || 0 : 0;
+            const next = sequence[Math.min(stepCount, sequence.length - 1)] || { action_type: "end_turn" };
+            elements.actionType.value = next.action_type;
+            inputs.category.value = next.category || "";
+            inputs.tags.value = next.tags ? next.tags.join(", ") : "";
+            inputs.query.value = next.query || "";
+            inputs.topic.value = next.topic || "";
+            inputs.language.value = next.language || (activeTask === "hard" ? "ja" : "en");
+            inputs.message.value = next.message || "";
+            inputs.engineering_notes.value = next.engineering_notes || "";
+            updateVisibleFields();
+        }
+
+        elements.scenarioButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                elements.scenarioButtons.forEach((item) => item.classList.remove("active"));
+                button.classList.add("active");
+                reset(button.dataset.task);
+            });
+        });
+
+        elements.actionType.addEventListener("change", updateVisibleFields);
+        elements.presetButton.addEventListener("click", fillBestNext);
+        elements.endButton.addEventListener("click", () => runAction({ action_type: "end_turn" }));
+        elements.form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            runAction(payloadFromForm());
+        });
+
+        updateVisibleFields();
+        reset(activeTask);
     </script>
 </body>
 </html>
